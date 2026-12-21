@@ -1,0 +1,24 @@
+# ==============================================================================
+# ملف تهيئة استضافة Laravel على Wasmer Edge (wasmer.toml)
+# يربط حزمة PHP 8.3 الرسمية ويشغّل نقطة الدخول public/index.php عبر موجّه wasmer-router.php
+# ==============================================================================
+
+[dependencies]
+"php/php" = "=8.3.4"
+
+# ربط ملفات مشروع Laravel داخل النظام الافتراضي /app على Wasmer Edge
+[fs]
+"/app/" = "."
+
+# أمر تشغيل خادم الويب PHP المدمج مع توجيه كافة طلبات API ولوحة /admin إلى public/index.php
+[[command]]
+name = "run"
+module = "php/php:php"
+runner = "wasi"
+
+[command.annotations.wasi]
+main-args = [
+    "-t", "/app/public",
+    "-S", "0.0.0.0:8080",
+    "/app/wasmer-router.php"
+]
