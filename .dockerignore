@@ -1,0 +1,18 @@
+# ==============================================================================
+# ملف تجاهل Docker (.dockerignore) لتسريع بناء الحاوية ومنع نسخ الملفات غير الضرورية
+# ==============================================================================
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+vendor
+node_modules
+tests
+storage/logs/*.log
+storage/app/backups
+public/*.apk
+database/*.sqlite
+database/*.sqlite-*
+phpunit.xml
+README.md
