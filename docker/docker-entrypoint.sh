@@ -13,6 +13,11 @@ if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
     export APP_URL="${RENDER_EXTERNAL_URL}"
 fi
 
+# ربط متغير DATABASE_URL الخاص بـ Render تلقائياً مع متغير DB_URL الذي يقرأه Laravel 12
+if [ -z "${DB_URL:-}" ] && [ -n "${DATABASE_URL:-}" ]; then
+    export DB_URL="${DATABASE_URL}"
+fi
+
 # 1. ضبط منفذ الاستماع في Apache ليتطابق مع المنفذ الذي تفرضه الاستضافة السحابية (Render / Koyeb)
 sed -ri "s/Listen [0-9]+/Listen ${PORT_TO_USE}/g" /etc/apache2/ports.conf
 sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT_TO_USE}>/g" /etc/apache2/sites-available/000-default.conf
