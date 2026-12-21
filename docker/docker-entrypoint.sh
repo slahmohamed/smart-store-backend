@@ -8,6 +8,11 @@ set -e
 
 PORT_TO_USE="${PORT:-10000}"
 
+# استخدام رابط Render التلقائي (RENDER_EXTERNAL_URL) كقيمة لـ APP_URL تلقائياً إذا لم يُحدّد يدوياً
+if [ -z "${APP_URL:-}" ] && [ -n "${RENDER_EXTERNAL_URL:-}" ]; then
+    export APP_URL="${RENDER_EXTERNAL_URL}"
+fi
+
 # 1. ضبط منفذ الاستماع في Apache ليتطابق مع المنفذ الذي تفرضه الاستضافة السحابية (Render / Koyeb)
 sed -ri "s/Listen [0-9]+/Listen ${PORT_TO_USE}/g" /etc/apache2/ports.conf
 sed -ri "s/<VirtualHost \*:[0-9]+>/<VirtualHost *:${PORT_TO_USE}>/g" /etc/apache2/sites-available/000-default.conf

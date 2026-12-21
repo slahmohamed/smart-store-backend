@@ -1,7 +1,15 @@
 # ==============================================================================
-# ملف النشر التلقائي على Render.com (Blueprint - render.yaml)
-# يهيئ خدمة الويب (Docker + PHP 8.3) مع فحص الجاهزية /api/health وإعدادات الإنتاج الآمنة.
+# ملف النشر التلقائي بضغطة زر على Render.com (Blueprint - render.yaml)
+# يُنشئ تلقائياً:
+# 1. قاعدة بيانات PostgreSQL مجانية (smart-store-db) ويربط DATABASE_URL تلقائياً.
+# 2. خادم الويب (Docker + PHP 8.3) مع فحص الجاهزية /api/health وتشغيل الترحيلات تلقائياً.
 # ==============================================================================
+databases:
+  - name: smart-store-db
+    plan: free
+    databaseName: smart_store
+    user: smart_store_user
+
 services:
   - type: web
     name: smart-store-backend
@@ -37,19 +45,12 @@ services:
         value: database
       - key: SEED_DEMO_DATA
         value: "true"
-      - key: APP_KEY
-        sync: false
-      - key: APP_URL
-        sync: false
       - key: DB_CONNECTION
         value: pgsql
-      - key: DB_HOST
-        sync: false
-      - key: DB_PORT
-        value: "5432"
-      - key: DB_DATABASE
-        sync: false
-      - key: DB_USERNAME
-        sync: false
-      - key: DB_PASSWORD
+      - key: DATABASE_URL
+        fromDatabase:
+          name: smart-store-db
+          property: connectionString
+      # يُطلب إدخال مفتاح التطبيق مرة واحدة فقط أثناء النشر للأمان
+      - key: APP_KEY
         sync: false
