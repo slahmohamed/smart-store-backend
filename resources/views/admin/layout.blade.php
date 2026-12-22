@@ -1,70 +1,110 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'لوحة تحكم المطور - المتجر الذكي')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script>
+        // تطبيق الوضع الليلي أو الفاتح المحفوظ قبل رسم الصفحة لمنع أي وميض بصري
+        (function () {
+            const saved = localStorage.getItem('smart_store_admin_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
     <style>
+        /* متغيرات الهوية البصرية الموحدة للوضعين الفاتح والداكن */
         :root {
-            --brand-primary: #4338ca;
-            --brand-primary-dark: #312e81;
+            --brand-primary: #4f46e5;
+            --brand-primary-dark: #3730a3;
             --brand-primary-soft: #eef2ff;
-            --surface-bg: #f4f6fb;
+            --surface-bg: #f1f5f9;
             --surface-card: #ffffff;
-            --border-subtle: #e5e7eb;
+            --surface-subtle: #f8fafc;
+            --topbar-bg: rgba(255, 255, 255, 0.88);
+            --border-subtle: #e2e8f0;
             --text-main: #0f172a;
             --text-muted: #64748b;
+            --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+
+        [data-theme="dark"] {
+            --brand-primary: #6366f1;
+            --brand-primary-dark: #4f46e5;
+            --brand-primary-soft: rgba(99, 102, 241, 0.16);
+            --surface-bg: #0b1120;
+            --surface-card: #131c31;
+            --surface-subtle: #19243d;
+            --topbar-bg: rgba(19, 28, 49, 0.88);
+            --border-subtle: #24324d;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --shadow-card: 0 6px 24px rgba(2, 6, 23, 0.35);
         }
 
         body {
             background-color: var(--surface-bg);
             color: var(--text-main);
             font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            font-variant-numeric: tabular-nums;
             overflow-x: hidden;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* الشريط الجانبي الاحترافي للمطور العام */
+        /* هيكل لوحة التحكم */
         .admin-shell {
             display: flex;
             min-height: 100vh;
         }
 
         .sidebar {
-            width: 270px;
+            width: 278px;
             flex-shrink: 0;
-            background: linear-gradient(180deg, #111827 0%, #1e1b4b 55%, #312e81 100%);
+            background: linear-gradient(180deg, #090e1f 0%, #16183b 52%, #28246b 100%);
             color: #fff;
-            padding: 1.5rem 1.1rem;
+            padding: 1.4rem 1.05rem;
             display: flex;
             flex-direction: column;
-            box-shadow: -4px 0 24px rgba(15, 23, 42, 0.12);
+            box-shadow: -6px 0 28px rgba(15, 23, 42, 0.16);
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
         }
 
         .brand-badge {
-            width: 44px;
-            height: 44px;
-            border-radius: 13px;
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
             background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.3rem;
+            font-size: 1.35rem;
             color: #fff;
-            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.35);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.38);
+            flex-shrink: 0;
+        }
+
+        .nav-section-label {
+            color: rgba(255, 255, 255, 0.45);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            padding: 0.75rem 0.75rem 0.35rem;
         }
 
         .sidebar .nav-link {
-            color: rgba(255, 255, 255, 0.78);
-            border-radius: 12px;
-            margin-bottom: 6px;
-            padding: 11px 14px;
+            color: rgba(255, 255, 255, 0.76);
+            border-radius: 13px;
+            margin-bottom: 5px;
+            padding: 10px 14px;
             font-weight: 600;
-            font-size: 0.94rem;
+            font-size: 0.92rem;
             display: flex;
             align-items: center;
             gap: 11px;
@@ -72,23 +112,23 @@
         }
 
         .sidebar .nav-link i {
-            font-size: 1.1rem;
-            opacity: 0.9;
+            font-size: 1.08rem;
+            opacity: 0.92;
         }
 
         .sidebar .nav-link:hover {
             background: rgba(255, 255, 255, 0.10);
             color: #fff;
-            transform: translateX(-2px);
+            transform: translateX(-3px);
         }
 
         .sidebar .nav-link.active {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.95), rgba(67, 56, 202, 0.95));
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.96), rgba(67, 56, 202, 0.96));
             color: #fff;
-            box-shadow: 0 6px 16px rgba(67, 56, 202, 0.38);
+            box-shadow: 0 8px 18px rgba(67, 56, 202, 0.42);
         }
 
-        /* المحتوى والشريط العلوي */
+        /* المحتوى والشريط العلوي الزجاجي */
         .admin-main {
             flex-grow: 1;
             min-width: 0;
@@ -97,8 +137,8 @@
         }
 
         .admin-topbar {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
+            background: var(--topbar-bg);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
             padding: 0.85rem 1.75rem;
             position: sticky;
@@ -112,7 +152,7 @@
             border-radius: 50%;
             background: #10b981;
             display: inline-block;
-            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.20);
         }
 
         /* البطاقات والعناصر التفاعلية */
@@ -120,40 +160,45 @@
             background: var(--surface-card);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
 
         .saas-card-hover:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+            border-color: rgba(99, 102, 241, 0.35);
         }
 
         .icon-box {
-            width: 46px;
-            height: 46px;
-            border-radius: 13px;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.3rem;
             flex-shrink: 0;
         }
 
         .form-control, .form-select {
-            border-radius: 11px;
-            border-color: #d8dee9;
-            padding: 0.55rem 0.85rem;
+            border-radius: 12px;
+            border-color: var(--border-subtle);
+            background-color: var(--surface-subtle);
+            color: var(--text-main);
+            padding: 0.58rem 0.9rem;
             font-size: 0.92rem;
         }
 
         .form-control:focus, .form-select:focus {
+            background-color: var(--surface-card);
+            color: var(--text-main);
             border-color: var(--brand-primary);
-            box-shadow: 0 0 0 4px rgba(67, 56, 202, 0.12);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
         }
 
         .btn {
-            border-radius: 11px;
+            border-radius: 12px;
             font-weight: 700;
         }
 
@@ -161,7 +206,7 @@
             background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
             border: none;
             color: #fff;
-            box-shadow: 0 6px 14px rgba(67, 56, 202, 0.24);
+            box-shadow: 0 8px 16px rgba(67, 56, 202, 0.26);
         }
 
         .btn-brand:hover {
@@ -170,20 +215,37 @@
             transform: translateY(-1px);
         }
 
+        .theme-toggle-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            border: 1px solid var(--border-subtle);
+            background: var(--surface-subtle);
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+
         .feature-switch-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0.65rem 0.9rem;
             border-radius: 12px;
-            background: #f8fafc;
-            border: 1px solid #eef2f6;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-subtle);
             transition: background 0.15s ease, border-color 0.15s ease;
         }
 
         .feature-switch-row:hover {
-            background: #f1f5ff;
-            border-color: #dbe4ff;
+            border-color: var(--brand-primary);
         }
 
         .form-switch .form-check-input {
@@ -198,17 +260,26 @@
         }
 
         .quota-pill-box {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
+            background: var(--surface-subtle);
+            border: 1px solid var(--border-subtle);
             border-radius: 14px;
             padding: 0.75rem;
         }
 
+        /* تكييف الجداول والبطاقات والـ Modals بالكامل مع الوضع الليلي */
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--text-main);
+            --bs-table-border-color: var(--border-subtle);
+            --bs-table-hover-bg: var(--brand-primary-soft);
+            --bs-table-hover-color: var(--text-main);
+        }
+
         .table thead th {
-            background: #f8fafc;
+            background: var(--surface-subtle);
             color: var(--text-muted);
             font-weight: 700;
-            font-size: 0.83rem;
+            font-size: 0.82rem;
             border-bottom: 1px solid var(--border-subtle);
             padding: 0.85rem 1rem;
         }
@@ -218,6 +289,32 @@
             vertical-align: middle;
         }
 
+        [data-theme="dark"] .text-dark { color: #f1f5f9 !important; }
+        [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+        [data-theme="dark"] .bg-light { background-color: #1e293b !important; color: #e2e8f0 !important; }
+        [data-theme="dark"] .border, [data-theme="dark"] .border-bottom, [data-theme="dark"] .border-top {
+            border-color: var(--border-subtle) !important;
+        }
+        [data-theme="dark"] .modal-content {
+            background-color: var(--surface-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+        [data-theme="dark"] .btn-light {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        [data-theme="dark"] .input-group-text {
+            background-color: #1e293b;
+            border-color: var(--border-subtle);
+            color: #cbd5e1;
+        }
+        [data-theme="dark"] code {
+            color: #a5b4fc;
+            background-color: #1e293b !important;
+        }
+
         @media (max-width: 991.98px) {
             .sidebar.desktop-sidebar { display: none; }
             .admin-topbar { padding: 0.75rem 1rem; }
@@ -225,39 +322,48 @@
     </style>
 </head>
 <body>
+@php($pendingDevicesNavCount = \App\Models\AuthorizedDevice::withoutStoreScope()->where('status', \App\Models\AuthorizedDevice::STATUS_PENDING)->count())
+@php($pendingBranchesNavCount = \App\Models\BranchRequest::withoutStoreScope()->where('status', \App\Models\BranchRequest::STATUS_PENDING)->count())
+
 <div class="admin-shell">
     <!-- الشريط الجانبي لسطح المكتب -->
     <aside class="sidebar desktop-sidebar">
-        <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom border-light border-opacity-10">
+        <div class="d-flex align-items-center gap-3 mb-3 pb-3 border-bottom border-light border-opacity-10">
             <div class="brand-badge">
                 <i class="bi bi-cart-check-fill"></i>
             </div>
-            <div>
-                <div class="fw-bold fs-5 lh-1 mb-1">المتجر الذكي</div>
-                <span class="badge bg-white bg-opacity-10 text-white fw-semibold" style="font-size: 0.72rem;">
-                    Super Admin Panel
+            <div class="min-w-0">
+                <div class="fw-bolder fs-5 lh-1 mb-1">المتجر الذكي</div>
+                <span class="badge bg-white bg-opacity-10 text-white fw-semibold" style="font-size: 0.71rem;">
+                    Super Admin Cloud
                 </span>
             </div>
         </div>
 
-        <div class="text-white-50 small fw-bold px-2 mb-2" style="font-size: 0.75rem;">إدارة المنصة</div>
         <nav class="nav flex-column flex-grow-1">
+            <div class="nav-section-label">نظرة عامة</div>
             <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                 <i class="bi bi-grid-1x2-fill"></i>
                 <span>لوحة الإحصائيات</span>
             </a>
+
+            <div class="nav-section-label">المتاجر والتراخيص</div>
             <a class="nav-link {{ request()->routeIs('admin.stores') ? 'active' : '' }}" href="{{ route('admin.stores') }}">
                 <i class="bi bi-buildings-fill"></i>
-                <span>المتاجر والاشتراكات</span>
+                <span class="flex-grow-1">المتاجر والاشتراكات</span>
+                @if($pendingBranchesNavCount > 0)
+                    <span class="badge rounded-pill bg-warning text-dark">{{ $pendingBranchesNavCount }}</span>
+                @endif
             </a>
-            @php($pendingDevicesNavCount = \App\Models\AuthorizedDevice::withoutStoreScope()->where('status', \App\Models\AuthorizedDevice::STATUS_PENDING)->count())
             <a class="nav-link {{ request()->routeIs('admin.devices') ? 'active' : '' }}" href="{{ route('admin.devices') }}">
                 <i class="bi bi-phone-flip"></i>
-                <span class="flex-grow-1">الأجهزة المربوطة (Devices)</span>
+                <span class="flex-grow-1">الأجهزة المربوطة</span>
                 @if($pendingDevicesNavCount > 0)
                     <span class="badge rounded-pill bg-danger">{{ $pendingDevicesNavCount }}</span>
                 @endif
             </a>
+
+            <div class="nav-section-label">التسعير والإصدارات</div>
             <a class="nav-link {{ request()->routeIs('admin.plans') ? 'active' : '' }}" href="{{ route('admin.plans') }}">
                 <i class="bi bi-sliders2-vertical"></i>
                 <span>الباقات وإصدار التطبيق</span>
@@ -266,17 +372,17 @@
 
         <div class="mt-auto pt-3 border-top border-light border-opacity-10">
             <div class="d-flex align-items-center gap-2 mb-3 px-2">
-                <div class="rounded-circle bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                <div class="rounded-circle bg-white bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width:38px;height:38px;">
                     <i class="bi bi-shield-lock-fill text-warning"></i>
                 </div>
                 <div class="min-w-0">
                     <div class="small fw-bold text-truncate">{{ auth()->user()?->name }}</div>
-                    <div class="text-white-50 text-truncate" style="font-size: 0.73rem;">{{ auth()->user()?->email }}</div>
+                    <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">{{ auth()->user()?->email }}</div>
                 </div>
             </div>
             <form method="POST" action="{{ route('admin.logout') }}">
                 @csrf
-                <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2 py-2">
                     <i class="bi bi-box-arrow-right"></i>
                     <span>تسجيل الخروج</span>
                 </button>
@@ -286,7 +392,7 @@
 
     <!-- القائمة الجانبية المتجاوبة للهاتف (Offcanvas) -->
     <div class="offcanvas offcanvas-start text-white" tabindex="-1" id="mobileAdminMenu"
-         style="background: linear-gradient(180deg, #111827 0%, #1e1b4b 55%, #312e81 100%); max-width: 280px;">
+         style="background: linear-gradient(180deg, #090e1f 0%, #16183b 52%, #28246b 100%); max-width: 285px;">
         <div class="offcanvas-header border-bottom border-light border-opacity-10">
             <div class="d-flex align-items-center gap-2">
                 <div class="brand-badge" style="width:36px;height:36px;font-size:1rem;"><i class="bi bi-cart-check-fill"></i></div>
@@ -294,16 +400,24 @@
             </div>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
-        <div class="offcanvas-body d-flex flex-column sidebar p-3" style="width:100%;background:transparent;box-shadow:none;">
+        <div class="offcanvas-body d-flex flex-column sidebar p-3" style="width:100%;height:auto;background:transparent;box-shadow:none;position:static;">
             <nav class="nav flex-column flex-grow-1">
                 <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                     <i class="bi bi-grid-1x2-fill"></i><span>لوحة الإحصائيات</span>
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.stores') ? 'active' : '' }}" href="{{ route('admin.stores') }}">
-                    <i class="bi bi-buildings-fill"></i><span>المتاجر والاشتراكات</span>
+                    <i class="bi bi-buildings-fill"></i>
+                    <span class="flex-grow-1">المتاجر والاشتراكات</span>
+                    @if($pendingBranchesNavCount > 0)
+                        <span class="badge rounded-pill bg-warning text-dark">{{ $pendingBranchesNavCount }}</span>
+                    @endif
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.devices') ? 'active' : '' }}" href="{{ route('admin.devices') }}">
-                    <i class="bi bi-phone-flip"></i><span>الأجهزة المربوطة (Devices)</span>
+                    <i class="bi bi-phone-flip"></i>
+                    <span class="flex-grow-1">الأجهزة المربوطة</span>
+                    @if($pendingDevicesNavCount > 0)
+                        <span class="badge rounded-pill bg-danger">{{ $pendingDevicesNavCount }}</span>
+                    @endif
                 </a>
                 <a class="nav-link {{ request()->routeIs('admin.plans') ? 'active' : '' }}" href="{{ route('admin.plans') }}">
                     <i class="bi bi-sliders2-vertical"></i><span>الباقات وإصدار التطبيق</span>
@@ -311,7 +425,7 @@
             </nav>
             <form method="POST" action="{{ route('admin.logout') }}" class="mt-3">
                 @csrf
-                <button type="submit" class="btn btn-outline-light btn-sm w-100">تسجيل الخروج</button>
+                <button type="submit" class="btn btn-outline-light btn-sm w-100 py-2">تسجيل الخروج</button>
             </form>
         </div>
     </div>
@@ -319,21 +433,28 @@
     <!-- المساحة الرئيسية -->
     <div class="admin-main">
         <header class="admin-topbar d-flex align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 min-w-0">
                 <button class="btn btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileAdminMenu">
                     <i class="bi bi-list fs-5"></i>
                 </button>
-                <div>
-                    <div class="fw-bold fs-6 lh-sm">@yield('page_title', 'لوحة المطور العام')</div>
-                    <div class="text-muted" style="font-size: 0.78rem;">@yield('page_subtitle', 'مركز إدارة نظام المتاجر المتعددة SaaS')</div>
+                <div class="min-w-0">
+                    <div class="fw-bolder fs-6 lh-sm text-truncate">@yield('page_title', 'لوحة المطور العام')</div>
+                    <div class="text-muted text-truncate" style="font-size: 0.78rem;">@yield('page_subtitle', 'مركز إدارة نظام المتاجر المتعددة SaaS')</div>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill d-none d-sm-inline-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                <!-- زر فحص صحة السيرفر السريع -->
+                <a href="{{ url('/api/health') }}" target="_blank"
+                   class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill text-decoration-none d-none d-md-inline-flex align-items-center gap-2"
+                   title="فحص حالة السيرفر وقاعدة البيانات">
                     <span class="live-dot"></span>
-                    <span>النظام نشط</span>
-                </span>
-                <a href="{{ route('admin.stores') }}" class="btn btn-sm btn-brand px-3 d-none d-md-inline-flex align-items-center gap-1">
+                    <span>السيرفر نشط</span>
+                </a>
+                <!-- زر تبديل الوضع الليلي / الفاتح -->
+                <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleAdminTheme()" title="تبديل الوضع الليلي / الفاتح">
+                    <i class="bi bi-moon-stars-fill" id="themeToggleIcon"></i>
+                </button>
+                <a href="{{ route('admin.stores') }}" class="btn btn-sm btn-brand px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
                     <i class="bi bi-plus-lg"></i>
                     <span>متجر جديد</span>
                 </a>
@@ -367,6 +488,26 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // تبديل الوضع الليلي / الفاتح وحفظ التفضيل في المتصفح
+    function syncThemeIcon() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const icon = document.getElementById('themeToggleIcon');
+        if (icon) {
+            icon.className = isDark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill';
+        }
+    }
+
+    function toggleAdminTheme() {
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('smart_store_admin_theme', next);
+        syncThemeIcon();
+    }
+
+    syncThemeIcon();
+</script>
 @stack('scripts')
 </body>
 </html>

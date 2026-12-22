@@ -69,6 +69,19 @@ class SuperAdminDashboardController extends Controller
             ->where('status', BranchRequest::STATUS_PENDING)
             ->count();
 
+        $pendingDevicesCount = AuthorizedDevice::withoutStoreScope()
+            ->where('status', AuthorizedDevice::STATUS_PENDING)
+            ->count();
+
+        $approvedDevicesCount = AuthorizedDevice::withoutStoreScope()
+            ->where('status', AuthorizedDevice::STATUS_APPROVED)
+            ->count();
+
+        $planBreakdown = Plan::query()
+            ->withCount('stores')
+            ->orderBy('monthly_price')
+            ->get();
+
         return view('admin.dashboard', [
             'totalStores' => $totalStores,
             'activeStores' => $activeStores,
@@ -76,8 +89,12 @@ class SuperAdminDashboardController extends Controller
             'expiringSoonCount' => $expiringSoonStores->count(),
             'expiringSoonStores' => $expiringSoonStores,
             'pendingBranchRequestsCount' => $pendingBranchRequestsCount,
+            'pendingDevicesCount' => $pendingDevicesCount,
+            'approvedDevicesCount' => $approvedDevicesCount,
+            'planBreakdown' => $planBreakdown,
             'recentStores' => $recentStores,
             'minAppVersion' => AppConfig::getValue('min_app_version', '1.0.0'),
+            'latestAppVersion' => AppConfig::getValue('latest_app_version', '1.0.0'),
         ]);
     }
 
