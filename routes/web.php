@@ -2,18 +2,28 @@
 
 use App\Http\Controllers\Admin\SuperAdminAuthController;
 use App\Http\Controllers\Admin\SuperAdminDashboardController;
+use App\Http\Middleware\AdminLocaleMiddleware;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /**
  * مسارات الويب ولوحة تحكم المطور العام (Super Admin Panel - /admin)
- * جميع مسارات الإدارة محمية بوسيط EnsureIsSuperAdmin (super.admin).
+ * تدعم التبديل الفوري بين العربية (RTL) والإنجليزية (LTR)، وجميع مسارات الإدارة محمية بوسيط EnsureIsSuperAdmin.
  */
 Route::get('/', function () {
     return view('welcome');
 });
 
-// مسارات تسجيل الدخول والخروج للوحة المطور
-Route::prefix('admin')->name('admin.')->group(function (): void {
+// مسارات تسجيل الدخول والخروج وتبديل اللغة للوحة المطور العام
+Route::prefix('admin')->name('admin.')->middleware(AdminLocaleMiddleware::class)->group(function (): void {
+    // تبديل لغة لوحة المطور بين العربية والإنجليزية (يعمل على شاشة الدخول وكافة صفحات اللوحة)
+    Route::get('locale/{lang}', function (Request $request, string $lang) {
+        $safeLang = in_array($lang, ['ar', 'en'], true) ? $lang : 'ar';
+        $request->session()->put('admin_locale', $safeLang);
+
+        return back()->withCookie(cookie('smart_store_admin_locale', $safeLang, 60 * 24 * 365));
+    })->name('locale');
+
     Route::get('login', [SuperAdminAuthController::class, 'showLogin'])->name('login');
     Route::post('login', [SuperAdminAuthController::class, 'login'])->name('login.submit');
     Route::post('logout', [SuperAdminAuthController::class, 'logout'])->name('logout');

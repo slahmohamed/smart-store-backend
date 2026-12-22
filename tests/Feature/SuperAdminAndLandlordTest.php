@@ -233,5 +233,40 @@ class SuperAdminAndLandlordTest extends TestCase
             'password' => 'NewSecret@2026',
             'device_name' => 'ResetVerifyDevice',
         ])->assertOk();
+
+        // 11. اختبار تبديل اللغة (عربي RTL / إنجليزي LTR) في شاشة الدخول وصفحات لوحة المطور العام
+        auth()->guard('web')->logout();
+        app('auth')->forgetGuards();
+        $this->get('/admin/locale/en')->assertRedirect();
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('dir="ltr"', false)
+            ->assertSee('Super Admin Control Panel');
+
+        $this->actingAs($superAdmin, 'web')->get('/admin')
+            ->assertOk()
+            ->assertSee('dir="ltr"', false)
+            ->assertSee('Command Center &amp; Analytics', false);
+
+        $this->actingAs($superAdmin, 'web')->get('/admin/stores')
+            ->assertOk()
+            ->assertSee('Stores &amp; Subscriptions', false);
+
+        $this->actingAs($superAdmin, 'web')->get('/admin/devices')
+            ->assertOk()
+            ->assertSee('Authorized Devices &amp; Hardware Licensing', false);
+
+        $this->actingAs($superAdmin, 'web')->get('/admin/plans')
+            ->assertOk()
+            ->assertSee('Plans &amp; App Releases', false);
+
+        // العودة إلى اللغة العربية (RTL) والتحقق من عودة الاتجاه والنصوص العربية
+        $this->get('/admin/locale/ar')->assertRedirect();
+        auth()->guard('web')->logout();
+        app('auth')->forgetGuards();
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('dir="rtl"', false)
+            ->assertSee('لوحة تحكم المطور العام');
     }
 }

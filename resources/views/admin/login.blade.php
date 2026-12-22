@@ -1,21 +1,44 @@
+@php($isEn = app()->getLocale() === 'en')
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ $isEn ? 'en' : 'ar' }}" dir="{{ $isEn ? 'ltr' : 'rtl' }}" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل دخول المطور العام - المتجر الذكي</title>
+    <title>{{ __('admin.login_page_title') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="{{ $isEn ? 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css' : 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css' }}" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <script>
+        // قراءة وتطبيق الوضع الليلي أو الفاتح المحفوظ قبل رسم الصفحة لمنع أي وميض
+        (function () {
+            const saved = localStorage.getItem('smart_store_admin_theme') || 'light';
+            document.documentElement.setAttribute('data-theme', saved);
+        })();
+    </script>
     <style>
-        /* التصميم العصري لصفحة دخول المطور العام (Split-Screen SaaS Command Center) */
+        /* التصميم العصري لصفحة دخول المطور العام بدعم كامل للوضع الليلي/الفاتح واللغتين العربية والإنجليزية */
         :root {
             --brand-primary: #4f46e5;
             --brand-primary-dark: #312e81;
-            --brand-accent: #10b981;
-            --bg-deep: #070b19;
+            --form-bg: #ffffff;
+            --form-text: #0f172a;
+            --form-muted: #64748b;
+            --field-bg: #f8fafc;
+            --field-border: #e2e8f0;
+            --ctrl-bg: #f1f5f9;
+        }
+
+        [data-theme="dark"] {
+            --brand-primary: #6366f1;
+            --brand-primary-dark: #4338ca;
+            --form-bg: #111827;
+            --form-text: #f8fafc;
+            --form-muted: #94a3b8;
+            --field-bg: #1e293b;
+            --field-border: #334155;
+            --ctrl-bg: #1e293b;
         }
 
         * { box-sizing: border-box; }
@@ -32,7 +55,7 @@
             align-items: center;
             justify-content: center;
             padding: 1.25rem;
-            color: #0f172a;
+            color: var(--form-text);
         }
 
         .auth-shell {
@@ -42,39 +65,38 @@
             grid-template-columns: 1.05fr 1fr;
             border-radius: 28px;
             overflow: hidden;
-            background: rgba(255, 255, 255, 0.98);
+            background: var(--form-bg);
             box-shadow: 0 32px 80px rgba(2, 6, 23, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14);
-            animation: cardReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            animation: cardReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
         @keyframes cardReveal {
-            from { opacity: 0; transform: translateY(18px) scale(0.985); }
+            from { opacity: 0; transform: translateY(16px) scale(0.985); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* اللوحة التعريفية الفاخرة (تظهر بجانب نموذج الدخول على الشاشات الكبيرة) */
         .auth-showcase {
             background:
                 radial-gradient(circle at 20% 20%, rgba(129, 140, 248, 0.35), transparent 55%),
                 radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.22), transparent 55%),
                 linear-gradient(160deg, #0f172a 0%, #1e1b4b 58%, #312e81 100%);
             color: #fff;
-            padding: 3rem 2.5rem;
+            padding: 2.8rem 2.4rem;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            position: relative;
         }
 
         .showcase-logo {
-            width: 58px;
-            height: 58px;
-            border-radius: 18px;
+            width: 56px;
+            height: 56px;
+            border-radius: 17px;
             background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.7rem;
+            font-size: 1.65rem;
             color: #fff;
             box-shadow: 0 14px 28px rgba(79, 70, 229, 0.45);
         }
@@ -87,13 +109,12 @@
             border-radius: 16px;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.10);
-            backdrop-filter: blur(8px);
             transition: transform 0.2s ease, background 0.2s ease;
         }
 
         .feature-pill:hover {
-            transform: translateX(-4px);
-            background: rgba(255, 255, 255, 0.10);
+            background: rgba(255, 255, 255, 0.11);
+            transform: translateY(-2px);
         }
 
         .feature-pill-icon {
@@ -107,37 +128,63 @@
             flex-shrink: 0;
         }
 
-        /* لوحة نموذج الدخول */
         .auth-form-pane {
-            padding: 3rem 2.6rem;
+            padding: 2.2rem 2.4rem 2.8rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            background: #ffffff;
+            background: var(--form-bg);
+            color: var(--form-text);
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 1.4rem;
+        }
+
+        .ctrl-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--field-border);
+            background: var(--ctrl-bg);
+            color: var(--form-text);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .ctrl-pill:hover {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
         }
 
         .mobile-emblem {
-            width: 60px;
-            height: 60px;
-            border-radius: 18px;
+            width: 58px;
+            height: 58px;
+            border-radius: 17px;
             background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
             color: #fff;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.75rem;
-            box-shadow: 0 12px 26px rgba(79, 70, 229, 0.35);
+            font-size: 1.7rem;
+            box-shadow: 0 12px 24px rgba(79, 70, 229, 0.35);
         }
 
-        /* حقول إدخال نظيفة بدون أي تداخل في حدود RTL */
-        .field-wrap {
-            position: relative;
-        }
+        .field-wrap { position: relative; }
 
         .field-icon {
             position: absolute;
             top: 50%;
-            right: 14px;
+            inset-inline-start: 14px;
             transform: translateY(-50%);
             color: #6366f1;
             font-size: 1.05rem;
@@ -148,30 +195,32 @@
         .field-input {
             width: 100%;
             border-radius: 14px;
-            border: 1.5px solid #e2e8f0;
-            background: #f8fafc;
-            padding: 0.78rem 2.7rem 0.78rem 2.8rem;
+            border: 1.5px solid var(--field-border);
+            background: var(--field-bg);
+            padding-block: 0.78rem;
+            padding-inline-start: 2.75rem;
+            padding-inline-end: 2.85rem;
             font-size: 0.95rem;
             font-weight: 600;
-            color: #0f172a;
+            color: var(--form-text);
             transition: all 0.2s ease;
         }
 
         .field-input:focus {
             outline: none;
-            background: #ffffff;
+            background: var(--form-bg);
             border-color: var(--brand-primary);
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.13);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.16);
         }
 
         .pwd-toggle-btn {
             position: absolute;
             top: 50%;
-            left: 10px;
+            inset-inline-end: 10px;
             transform: translateY(-50%);
             border: none;
             background: transparent;
-            color: #64748b;
+            color: var(--form-muted);
             width: 34px;
             height: 34px;
             border-radius: 9px;
@@ -179,11 +228,10 @@
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.15s ease, color 0.15s ease;
         }
 
         .pwd-toggle-btn:hover {
-            background: #eef2ff;
+            background: rgba(99, 102, 241, 0.14);
             color: var(--brand-primary);
         }
 
@@ -203,11 +251,6 @@
             color: #fff;
             transform: translateY(-1px);
             box-shadow: 0 16px 30px rgba(67, 56, 202, 0.38);
-        }
-
-        .btn-login-brand:disabled {
-            opacity: 0.8;
-            transform: none;
         }
 
         .live-pill {
@@ -231,92 +274,92 @@
             box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28);
         }
 
+        .muted-text { color: var(--form-muted) !important; }
+
         @media (max-width: 860px) {
-            .auth-shell {
-                grid-template-columns: 1fr;
-                max-width: 450px;
-            }
-            .auth-showcase {
-                display: none;
-            }
-            .auth-form-pane {
-                padding: 2.25rem 1.65rem;
-            }
+            .auth-shell { grid-template-columns: 1fr; max-width: 450px; }
+            .auth-showcase { display: none; }
+            .auth-form-pane { padding: 1.75rem 1.55rem 2.2rem; }
         }
     </style>
 </head>
 <body>
 <div class="auth-shell">
-    <!-- النصف التعريفي الفاخر (يظهر على سطح المكتب والأجهزة اللوحية) -->
+    <!-- اللوحة التعريفية الفاخرة -->
     <section class="auth-showcase">
         <div>
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <div class="d-flex align-items-center gap-3">
                     <div class="showcase-logo"><i class="bi bi-cart-check-fill"></i></div>
                     <div>
-                        <div class="fw-bolder fs-4 lh-1">المتجر الذكي</div>
-                        <div class="text-white-50 small mt-1">Smart Store SaaS Cloud</div>
+                        <div class="fw-bolder fs-4 lh-1">{{ __('admin.app_name') }}</div>
+                        <div class="text-white-50 small mt-1">{{ __('admin.panel_badge') }}</div>
                     </div>
                 </div>
                 <span class="live-pill">
                     <span class="live-dot"></span>
-                    <span>متصل وآمن</span>
+                    <span>{{ __('admin.showcase_live') }}</span>
                 </span>
             </div>
 
-            <h3 class="fw-bolder lh-base mb-2 mt-4">مركز القيادة والتحكم المركزي</h3>
-            <p class="text-white-50 small lh-lg mb-4">
-                إدارة شاملة لجميع المتاجر المشتركة، التراخيص العتادية للأجهزة، الفروع، الباقات، وإصدارات التطبيق في مكان واحد.
-            </p>
+            <h3 class="fw-bolder lh-base mb-2 mt-4">{{ __('admin.showcase_title') }}</h3>
+            <p class="text-white-50 small lh-lg mb-4">{{ __('admin.showcase_desc') }}</p>
 
             <div class="d-flex flex-column gap-3">
                 <div class="feature-pill">
-                    <div class="feature-pill-icon bg-primary bg-opacity-25 text-info">
-                        <i class="bi bi-phone-flip"></i>
-                    </div>
+                    <div class="feature-pill-icon bg-primary bg-opacity-25 text-info"><i class="bi bi-phone-flip"></i></div>
                     <div>
-                        <div class="fw-bold small">الربط العتادي وتفعيل الأجهزة</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">موافقة فورية، حد الباقة، وإيقاف/فك ارتباط عن بُعد</div>
+                        <div class="fw-bold small">{{ __('admin.feat_devices_title') }}</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">{{ __('admin.feat_devices_desc') }}</div>
                     </div>
                 </div>
                 <div class="feature-pill">
-                    <div class="feature-pill-icon bg-success bg-opacity-25 text-success">
-                        <i class="bi bi-buildings-fill"></i>
-                    </div>
+                    <div class="feature-pill-icon bg-success bg-opacity-25 text-success"><i class="bi bi-buildings-fill"></i></div>
                     <div>
-                        <div class="fw-bold small">عزل كامل للمتاجر والفروع</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">إدارة الاشتراكات، الميزات الفردية، وزر Kill Switch</div>
+                        <div class="fw-bold small">{{ __('admin.feat_stores_title') }}</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">{{ __('admin.feat_stores_desc') }}</div>
                     </div>
                 </div>
                 <div class="feature-pill">
-                    <div class="feature-pill-icon bg-warning bg-opacity-25 text-warning">
-                        <i class="bi bi-cloud-arrow-up-fill"></i>
-                    </div>
+                    <div class="feature-pill-icon bg-warning bg-opacity-25 text-warning"><i class="bi bi-cloud-arrow-up-fill"></i></div>
                     <div>
-                        <div class="fw-bold small">تحديثات التطبيق المباشرة (OTA)</div>
-                        <div class="text-white-50" style="font-size: 0.78rem;">رفع APK مباشر وإشعار التحديث الاختياري والإجباري</div>
+                        <div class="fw-bold small">{{ __('admin.feat_ota_title') }}</div>
+                        <div class="text-white-50" style="font-size: 0.78rem;">{{ __('admin.feat_ota_desc') }}</div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="pt-4 mt-4 border-top border-light border-opacity-10 d-flex align-items-center justify-content-between text-white-50 small">
-            <span><i class="bi bi-shield-check text-success ms-1"></i> محمي بتشفير HTTPS &amp; Sanctum</span>
+            <span><i class="bi bi-shield-check text-success mx-1"></i> {{ __('admin.protected_ssl') }}</span>
             <span>v1.0 SaaS</span>
         </div>
     </section>
 
-    <!-- نصف نموذج تسجيل الدخول -->
+    <!-- نموذج تسجيل الدخول + أزرار تبديل اللغة والوضع الليلي -->
     <section class="auth-form-pane">
-        <div class="text-center text-lg-end mb-4">
+        <div class="top-controls">
+            <!-- زر تبديل اللغة الفوري (عربي RTL / إنجليزي LTR) -->
+            <a href="{{ route('admin.locale', $isEn ? 'ar' : 'en') }}" class="ctrl-pill">
+                <i class="bi bi-translate text-primary"></i>
+                <span>{{ __('admin.switch_lang') }}</span>
+            </a>
+            <!-- زر تبديل الوضع الليلي / الفاتح -->
+            <button type="button" class="ctrl-pill" onclick="toggleLoginTheme()" title="{{ __('admin.toggle_theme') }}">
+                <i class="bi bi-moon-stars-fill" id="loginThemeIcon"></i>
+                <span id="loginThemeLabel">{{ $isEn ? 'Dark' : 'ليلي' }}</span>
+            </button>
+        </div>
+
+        <div class="text-center text-lg-{{ $isEn ? 'start' : 'end' }} mb-4">
             <div class="d-lg-none mb-3">
                 <div class="mobile-emblem"><i class="bi bi-shield-lock-fill"></i></div>
             </div>
             <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-bold mb-2">
-                <i class="bi bi-stars ms-1"></i> Super Admin Panel
+                <i class="bi bi-stars mx-1"></i> Super Admin Panel
             </span>
-            <h4 class="fw-bolder mb-1">لوحة تحكم المطور العام</h4>
-            <p class="text-muted small mb-0">أدخل بيانات حساب المطور للوصول إلى إدارة المنصة</p>
+            <h4 class="fw-bolder mb-1">{{ __('admin.login_heading') }}</h4>
+            <p class="muted-text small mb-0">{{ __('admin.login_subtitle') }}</p>
         </div>
 
         @if($errors->any())
@@ -329,7 +372,7 @@
         <form method="POST" action="{{ route('admin.login.submit') }}" id="adminLoginForm">
             @csrf
             <div class="mb-3">
-                <label class="form-label small fw-bold text-secondary mb-1">البريد الإلكتروني</label>
+                <label class="form-label small fw-bold muted-text mb-1">{{ __('admin.email') }}</label>
                 <div class="field-wrap">
                     <i class="bi bi-envelope-fill field-icon"></i>
                     <input type="email"
@@ -344,7 +387,7 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label small fw-bold text-secondary mb-1">كلمة المرور</label>
+                <label class="form-label small fw-bold muted-text mb-1">{{ __('admin.password') }}</label>
                 <div class="field-wrap">
                     <i class="bi bi-key-fill field-icon"></i>
                     <input type="password"
@@ -354,7 +397,7 @@
                            dir="ltr"
                            placeholder="••••••••••••"
                            required>
-                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd()" title="إظهار / إخفاء كلمة المرور">
+                    <button type="button" class="pwd-toggle-btn" onclick="togglePwd()">
                         <i class="bi bi-eye" id="pwdEyeIcon"></i>
                     </button>
                 </div>
@@ -363,25 +406,41 @@
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <div class="form-check m-0">
                     <input class="form-check-input" type="checkbox" name="remember" id="remember" checked>
-                    <label class="form-check-label small fw-semibold text-secondary" for="remember">
-                        تذكر الجلسة على هذا الجهاز
+                    <label class="form-check-label small fw-semibold muted-text" for="remember">
+                        {{ __('admin.remember_me') }}
                     </label>
                 </div>
                 <span class="small text-success fw-bold d-none d-sm-inline">
-                    <i class="bi bi-lock-fill"></i> جلسة مشفّرة
+                    <i class="bi bi-lock-fill"></i> {{ __('admin.encrypted_session') }}
                 </span>
             </div>
 
             <button type="submit" class="btn btn-login-brand w-100 d-flex align-items-center justify-content-center gap-2" id="loginSubmitBtn">
-                <i class="bi bi-box-arrow-in-left fs-5" id="loginBtnIcon"></i>
-                <span id="loginBtnText">دخول إلى لوحة المطور</span>
+                <i class="bi bi-box-arrow-in-{{ $isEn ? 'right' : 'left' }} fs-5" id="loginBtnIcon"></i>
+                <span id="loginBtnText">{{ __('admin.login_btn') }}</span>
             </button>
         </form>
     </section>
 </div>
 
 <script>
-    // إظهار وإخفاء كلمة المرور بسلاسة
+    const isEn = {{ $isEn ? 'true' : 'false' }};
+
+    function syncLoginThemeUI() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const icon = document.getElementById('loginThemeIcon');
+        const label = document.getElementById('loginThemeLabel');
+        if (icon) icon.className = isDark ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars-fill text-primary';
+        if (label) label.textContent = isDark ? (isEn ? 'Light' : 'فاتح') : (isEn ? 'Dark' : 'ليلي');
+    }
+
+    function toggleLoginTheme() {
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('smart_store_admin_theme', next);
+        syncLoginThemeUI();
+    }
+
     function togglePwd() {
         const input = document.getElementById('passwordInput');
         const icon = document.getElementById('pwdEyeIcon');
@@ -390,15 +449,16 @@
         icon.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
     }
 
-    // عرض مؤشر تحميل فوري عند الضغط على دخول لمنع النقر المزدوج
     document.getElementById('adminLoginForm')?.addEventListener('submit', function () {
         const btn = document.getElementById('loginSubmitBtn');
         const icon = document.getElementById('loginBtnIcon');
         const text = document.getElementById('loginBtnText');
         if (btn) btn.disabled = true;
         if (icon) icon.className = 'spinner-border spinner-border-sm';
-        if (text) text.textContent = 'جارٍ التحقق والدخول...';
+        if (text) text.textContent = @json(__('admin.logging_in'));
     });
+
+    syncLoginThemeUI();
 </script>
 </body>
 </html>
